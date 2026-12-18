@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Spotify-inspired music, podcasts, and audiobooks player with artist pages, lyrics, live search popups, and volume controls." />
+  <title>LyricSpot — Music, Podcasts &amp; Audiobooks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <main class="main" id="mainScroll">
+      <!-- Sticky Top Bar -->
+      <header class="topbar">
+        <button id="topProfileBtn" class="profile-trigger" type="button" title="Customize profile">
+          <span id="topAvatar" class="avatar">U</span>
+        </button>
+        <div class="top-chips" role="tablist" aria-label="Category filter">
+          <button class="top-chip active" data-cat="all" type="button">All</button>
+          <button class="top-chip" data-cat="music" type="button">Music</button>
+          <button class="top-chip" data-cat="podcast" type="button">Podcasts</button>
+          <button class="top-chip" data-cat="audiobook" type="button">Audiobooks</button>
+        </div>
+      </header>
+
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view">
+        <div id="homeShelves"></div>
+      </section>
+
+      <!-- CATEGORY VIEW -->
+      <section id="view-category" class="view hidden">
+        <h1 id="catTitle" class="page-title">Podcasts</h1>
+        <p id="catSubtitle" class="hint" style="margin-bottom: 16px;"></p>
+        <div id="catGrid" class="card-grid"></div>
+      </section>
+
+      <!-- SEARCH VIEW -->
+      <section id="view-search" class="view hidden">
+        <div class="search-wrap">
+          <div class="search-bar">
+            <svg class="search-icon-in" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.533 1.279c-5.18 0-9.407 4.14-9.407 9.279s4.226 9.279 9.407 9.279c2.234 0 4.29-.77 5.907-2.058l4.353 4.353a1 1 0 1 0 1.414-1.414l-4.344-4.344a9.157 9.157 0 0 0 2.077-5.816c0-5.14-4.226-9.28-9.407-9.28zm-7.407 9.279c0-4.006 3.302-7.28 7.407-7.28s7.407 3.274 7.407 7.28-3.302 7.279-7.407 7.279-7.407-3.273-7.407-7.28z"/>
+            </svg>
+            <input id="searchInput" type="text" placeholder="What do you want to play?" autocomplete="off" />
+            <button id="clearSearchBtn" class="icon-btn hidden" type="button" aria-label="Clear search">✕</button>
+            <button id="searchBtn" class="pill-btn" type="button">Search</button>
+          </div>
+
+          <!-- Live Search Popup -->
+          <div id="searchPopup" class="search-popup hidden" role="region" aria-label="Live search suggestions">
+            <div class="popup-col">
+              <div class="popup-label">Artists</div>
+              <div id="popupArtists"></div>
+            </div>
+            <div class="popup-col">
+              <div class="popup-label">Songs</div>
+              <div id="popupSongs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Core Search Cards -->
+        <div class="search-hub-grid" id="searchHubGrid"></div>
+
+        <!-- Recent Searches Grouped by Song / Album / Playlist -->
+        <section id="recentSearchesSection" class="recent-search-box">
+          <div class="section-row">
+            <h2 class="section-title" style="margin:0;">Recent Searches</h2>
+            <button id="clearRecentsBtn" class="link-btn" type="button">Clear</button>
+          </div>
+          <div class="recent-groups">
+            <div class="recent-group">
+              <h3>Songs</h3>
+              <div id="recentSongsList" class="recent-list"></div>
+            </div>
+            <div class="recent-group">
+              <h3>Albums</h3>
+              <div id="recentAlbumsList" class="recent-list"></div>
+            </div>
+            <div class="recent-group">
+              <h3>Playlists</h3>
+              <div id="recentPlaylistsList" class="recent-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full Search Results -->
+        <div id="artistMatchesWrap" class="hidden">
+          <h2 class="section-title">Artists</h2>
+          <div id="artistMatches" class="shelf-row"></div>
+        </div>
+        <div id="searchResultsWrap" class="hidden">
+          <h2 class="section-title">Songs</h2>
+          <div id="searchResults" class="track-list"></div>
+        </div>
+
+        <!-- 2-Column Colored Browse Grid -->
+        <h2 class="section-title">Browse all</h2>
+        <div id="browseTwoColGrid" class="browse-two-col"></div>
+      </section>
+
+      <!-- ARTIST PAGE VIEW -->
+      <section id="view-artist" class="view hidden">
+        <div class="artist-banner">
+          <button id="backFromArtistBtn" class="icon-action" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15.957 2.793a1 1 0 0 1 0 1.414L8.164 12l7.793 7.793a1 1 0 1 1-1.414 1.414L5.336 12l9.207-9.207a1 1 0 0 1 1.414 0z"/></svg>
+          </button>
+          <div class="artist-hero-body">
+            <img id="artistHeroImg" class="artist-hero-img" src="" alt="" />
+            <div>
+              <span class="badge-pill">VERIFIED ARTIST</span>
+              <h1 id="artistHeroName" class="banner-title">Artist Name</h1>
+              <p id="artistHeroMeta" class="banner-sub">Loading...</p>
+              <p id="artistFollowersText" class="follower-pill">0 followers</p>
+            </div>
+          </div>
+          <div class="banner-actions">
+            <div class="action-group">
+              <button id="artistFollowBtn" class="outline-btn" type="button">Follow</button>
+              <button id="artistShuffleBtn" class="outline-btn" type="button">Shuffle</button>
+            </div>
+            <button id="artistPlayBtn" class="green-play-btn studio-play" type="button" aria-label="Play artist">
+              <svg viewBox="0 0 24 24"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="playlist-body">
+          <h2 class="section-title">Popular</h2>
+          <div id="artistTracks" class="track-list"></div>
+
+          <h2 class="section-title">Albums</h2>
+          <div id="artistAlbums" class="shelf-row"></div>
+
+          <h2 class="section-title">About the Artist</h2>
+          <div id="artistAboutCard" class="about-artist-card"></div>
+
+          <h2 class="section-title">Artist Playlists</h2>
+          <div id="artistPlaylists" class="shelf-row"></div>
+
+          <h2 class="section-title">Fans Also Like</h2>
+          <div id="fansAlsoLike" class="shelf-row"></div>
+        </div>
+      </section>
+
+      <!-- LIBRARY VIEW -->
+      <section id="view-library" class="view hidden">
+        <div class="section-row" style="margin-top: 0;">
+          <h1 class="page-title" style="margin-bottom: 0;">Your Library</h1>
+          <button id="libCreateBtn" class="pill-btn" type="button">+ New Playlist</button>
+        </div>
+
+        <div id="followedArtistsWrap" class="hidden">
+          <h2 class="section-title">Following</h2>
+          <div id="followedArtistsRow" class="shelf-row"></div>
+        </div>
+
+        <h2 class="section-title">Playlists</h2>
+        <div id="libraryList" class="track-list"></div>
+      </section>
+
+      <!-- PLAYLIST VIEW -->
+      <section id="view-playlist" class="view hidden">
+        <div class="playlist-banner">
+          <button id="backFromPlaylistBtn" class="icon-action" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15.957 2.793a1 1 0 0 1 0 1.414L8.164 12l7.793 7.793a1 1 0 1 1-1.414 1.414L5.336 12l9.207-9.207a1 1 0 0 1 1.414 0z"/></svg>
+          </button>
+          <div class="artist-hero-body">
+            <img id="plHeroCover" class="playlist-hero-img hidden" src="" alt="" />
+            <div>
+              <span class="badge-pill">PLAYLIST</span>
+              <h1 id="plTitle" class="banner-title">Liked Songs</h1>
+              <p id="plCount" class="banner-sub">0 songs</p>
+            </div>
+          </div>
+          <div class="banner-actions">
+            <button id="shufflePlayBtn" class="outline-btn" type="button">Shuffle</button>
+            <button id="heroPlayBtn" class="green-play-btn studio-play" type="button" aria-label="Play playlist">
+              <svg viewBox="0 0 24 24"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="playlist-body">
+          <div id="playlistTracks" class="track-list"></div>
+        </div>
+      </section>
+
+      <!-- PREMIUM VIEW -->
+      <section id="view-premium" class="view hidden">
+        <div class="premium-hero">
+          <span class="badge-pill">LYRICSPOT PREMIUM</span>
+          <h1 class="page-title" style="margin-top: 10px;">Unlock all new releases &amp; ad-free listening</h1>
+          <p class="hint" id="premiumStatusText">You are currently on the Free plan. New releases require Premium.</p>
+        </div>
+
+        <h2 class="section-title">Choose your plan</h2>
+        <div class="plans-grid">
+          <div class="plan-card selected" data-plan="Individual" data-price="$11.99/mo">
+            <strong>Individual</strong>
+            <div class="plan-price">$11.99<span>/month</span></div>
+            <p class="hint">1 account • All new songs • Auto-play radio</p>
+            <button class="pill-btn full" type="button">Choose Individual</button>
+          </div>
+          <div class="plan-card" data-plan="Duo" data-price="$16.99/mo">
+            <strong>Duo</strong>
+            <div class="plan-price">$16.99<span>/month</span></div>
+            <p class="hint">2 accounts • Shared playlists • Early access</p>
+            <button class="pill-btn full" type="button">Choose Duo</button>
+          </div>
+          <div class="plan-card" data-plan="Family" data-price="$19.99/mo">
+            <strong>Family</strong>
+            <div class="plan-price">$19.99<span>/month</span></div>
+            <p class="hint">Up to 6 accounts • Explicit filter • Offline previews</p>
+            <button class="pill-btn full" type="button">Choose Family</button>
+          </div>
+          <div class="plan-card" data-plan="Student" data-price="$5.99/mo">
+            <strong>Student</strong>
+            <div class="plan-price">$5.99<span>/month</span></div>
+            <p class="hint">1 verified student account • Full Premium access</p>
+            <button class="pill-btn full" type="button">Choose Student</button>
+          </div>
+        </div>
+
+        <h2 class="section-title">Payment Details (Demo Checkout)</h2>
+        <form id="paymentForm" class="payment-card">
+          <p class="hint" style="margin-bottom: 12px;">
+            Selected Plan: <strong id="selectedPlanLabel">Individual ($11.99/mo)</strong> — demo checkout only.
+          </p>
+          <div class="pay-grid">
+            <div>
+              <label for="payName">Cardholder Name</label>
+              <input id="payName" type="text" placeholder="Full name" required />
+            </div>
+            <div>
+              <label for="payMethod">Payment Method</label>
+              <select id="payMethod">
+                <option value="Card">Debit / Credit Card</option>
+                <option value="Bank">Bank Transfer</option>
+                <option value="Mobile">Mobile Money / Wallet</option>
+              </select>
+            </div>
+            <div>
+              <label for="payNumber">Card / Reference (Demo)</label>
+              <input id="payNumber" type="text" placeholder="0000 0000 0000 0000" maxlength="19" required />
+            </div>
+            <div>
+              <label for="payExpiry">Expiry (MM/YY)</label>
+              <input id="payExpiry" type="text" placeholder="12/28" maxlength="5" required />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <button type="submit" class="pill-btn">Activate Premium (Demo)</button>
+            <button id="cancelPremiumBtn" type="button" class="outline-btn hidden">Switch Back to Free</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Bottom Mini Player + Navigation -->
+    <div class="bottom-dock">
+      <footer class="mini-player" id="miniPlayerBar" role="button" tabindex="0" aria-label="Open Now Playing">
+        <audio id="audioPlayer"></audio>
+
+        <div class="mini-left">
+          <img id="playerCover" class="mini-cover hidden" src="" alt="" />
+          <div class="mini-text">
+            <strong id="playerTitle">Nothing playing</strong>
+            <span id="playerArtist">Tap any song to play</span>
+          </div>
+        </div>
+
+        <div class="mini-center" data-stop-open="true">
+          <div class="mini-controls">
+            <button id="prevBtn" class="ctrl-btn" type="button" aria-label="Previous">
+              <svg viewBox="0 0 24 24"><path d="M6 3a1 1 0 0 1 1 1v6.2l11.5-6.64a1 1 0 0 1 1.5.86v15.16a1 1 0 0 1-1.5.86L7 13.8V20a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1z"/></svg>
+            </button>
+            <button id="playPauseBtn" class="mini-play studio-play" type="button" aria-label="Play or Pause">
+              <svg id="playPauseIcon" viewBox="0 0 24 24"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+            </button>
+            <button id="nextBtn" class="ctrl-btn" type="button" aria-label="Next">
+              <svg viewBox="0 0 24 24"><path d="M18 3a1 1 0 0 0-1 1v6.2L5.5 3.56A1 1 0 0 0 4 4.42v15.16a1 1 0 0 0 1.5.86L17 13.8V20a1 1 0 1 0 2 0V4a1 1 0 0 0-1-1z"/></svg>
+            </button>
+          </div>
+          <div class="seek-wrap">
+            <span id="currentTime" class="time">0:00</span>
+            <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek" />
+            <span id="duration" class="time">0:30</span>
+          </div>
+        </div>
+
+        <div class="mini-right" data-stop-open="true">
+          <button id="volDownMini" class="vol-btn" type="button" title="Decrease volume" aria-label="Decrease volume">−</button>
+          <button id="muteMiniBtn" class="vol-btn" type="button" title="Mute / Unmute" aria-label="Mute or Unmute">🔊</button>
+          <button id="volUpMini" class="vol-btn" type="button" title="Increase volume" aria-label="Increase volume">+</button>
+          <button id="miniLikeBtn" class="heart-btn" type="button" aria-label="Like song">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </button>
+        </div>
+      </footer>
+
+      <nav class="bottom-nav" aria-label="Bottom navigation">
+        <button class="b-nav-btn active" data-view="home" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 3.247a1 1 0 0 0-1 0L4 7.577V20h4.5v-6a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H20V7.577l-7.5-4.33zm-2-1.732a3 3 0 0 1 3 0l7.5 4.33a2 2 0 0 1 1 1.732V21a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6h-3v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.577a2 2 0 0 1 1-1.732l7.5-4.33z"/></svg>
+          <small>Home</small>
+        </button>
+        <button class="b-nav-btn" data-view="search" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.533 1.279c-5.18 0-9.407 4.14-9.407 9.279s4.226 9.279 9.407 9.279c2.234 0 4.29-.77 5.907-2.058l4.353 4.353a1 1 0 1 0 1.414-1.414l-4.344-4.344a9.157 9.157 0 0 0 2.077-5.816c0-5.14-4.226-9.28-9.407-9.28zm-7.407 9.279c0-4.006 3.302-7.28 7.407-7.28s7.407 3.274 7.407 7.28-3.302 7.279-7.407 7.279-7.407-3.273-7.407-7.28z"/></svg>
+          <small>Search</small>
+        </button>
+        <button class="b-nav-btn" data-view="library" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 22a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v18a1 1 0 0 1-1 1zM15.5 2.134A1 1 0 0 0 14 3v18a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6.464a1 1 0 0 0-.5-.866l-6-3.464zM9 2a1 1 0 0 0-1 1v18a1 1 0 1 0 2 0V3a1 1 0 0 0-1-1z"/></svg>
+          <small>Your Library</small>
+        </button>
+        <button class="b-nav-btn" data-view="premium" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 9l10 13L22 9l-10-7zm0 2.5L18.4 9H5.6L12 4.5zM5.3 11h13.4L12 19.7 5.3 11z"/></svg>
+          <small>Premium</small>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN NOW PLAYING MODAL -->
+  <div id="nowPlayingModal" class="np-modal hidden" role="dialog" aria-modal="true" aria-label="Now Playing">
+    <div class="np-scroll">
+      <div class="np-header">
+        <button id="closeNowPlayingBtn" class="icon-action" type="button" aria-label="Minimize Now Playing">
+          <svg viewBox="0 0 24 24"><path d="M4.293 8.293a1 1 0 0 1 1.414 0L12 14.586l6.293-6.293a1 1 0 1 1 1.414 1.414l-7 7a1 1 0 0 1-1.414 0l-7-7a1 1 0 0 1 0-1.414z"/></svg>
+        </button>
+        <span class="np-header-label">NOW PLAYING</span>
+        <button id="toggleLyricsBtn" class="outline-btn" type="button">Show Lyrics</button>
+      </div>
+
+      <div class="np-hero">
+        <img id="npCover" class="np-cover" src="" alt="" />
+        <div class="np-meta-row">
+          <div style="min-width:0;">
+            <h1 id="npTitle" class="np-title">Song Title</h1>
+            <p id="npArtist" class="np-artist">Artist</p>
+          </div>
+          <button id="npLikeBtn" class="heart-btn" type="button" aria-label="Like song">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </button>
+        </div>
+
+        <div class="np-progress">
+          <input id="npSeekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek track" />
+          <div class="np-times">
+            <span id="npCurrentTime">0:00</span>
+            <span id="npDuration">0:30</span>
+          </div>
+        </div>
+
+        <div class="np-controls">
+          <button id="npPrevBtn" class="ctrl-btn lg" type="button" aria-label="Previous">
+            <svg viewBox="0 0 24 24"><path d="M6 3a1 1 0 0 1 1 1v6.2l11.5-6.64a1 1 0 0 1 1.5.86v15.16a1 1 0 0 1-1.5.86L7 13.8V20a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1z"/></svg>
+          </button>
+          <button id="npPlayPauseBtn" class="np-play studio-play" type="button" aria-label="Play or Pause">
+            <svg id="npPlayPauseIcon" viewBox="0 0 24 24"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+          </button>
+          <button id="npNextBtn" class="ctrl-btn lg" type="button" aria-label="Next">
+            <svg viewBox="0 0 24 24"><path d="M18 3a1 1 0 0 0-1 1v6.2L5.5 3.56A1 1 0 0 0 4 4.42v15.16a1 1 0 0 0 1.5.86L17 13.8V20a1 1 0 1 0 2 0V4a1 1 0 0 0-1-1z"/></svg>
+          </button>
+        </div>
+
+        <div class="volume-dock">
+          <button id="muteNpBtn" class="vol-btn" type="button" aria-label="Mute or Unmute">Mute</button>
+          <button id="volDownNp" class="vol-btn" type="button" aria-label="Decrease volume">− Vol</button>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.85" aria-label="Volume" />
+          <button id="volUpNp" class="vol-btn" type="button" aria-label="Increase volume">+ Vol</button>
+          <span id="volumePct" class="time">85%</span>
+        </div>
+      </div>
+
+      <section id="npLyricsCard" class="np-card lyrics-card hidden">
+        <div class="np-card-head">
+          <h2>Lyrics</h2>
+          <span class="hint">Synced via LRCLIB</span>
+        </div>
+        <div id="npLyricsBox" class="np-lyrics">
+          <p class="hint">Tap Show Lyrics to load lyrics.</p>
+        </div>
+      </section>
+
+      <section class="np-card">
+        <h2 style="margin-bottom: 12px;">About the artist</h2>
+        <div id="npArtistsList" class="np-artists-list"></div>
+      </section>
+
+      <section class="np-card" style="margin-bottom: 40px;">
+        <h2 id="npExploreHeading" style="margin-bottom: 12px;">Explore more songs by the artist</h2>
+        <div id="npExploreRow" class="shelf-row"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Customize Your Profile</h2>
+        <button id="closeProfileModal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="profileForm" class="modal-form">
+        <label for="profName">Display Name</label>
+        <input id="profName" type="text" placeholder="Your name" required />
+        <label for="profBio">Bio / Favorite Vibe</label>
+        <input id="profBio" type="text" placeholder="e.g. Afrobeats &amp; 90s Hip-Hop" />
+        <label for="profColor">Avatar Color</label>
+        <input id="profColor" type="color" value="#1db954" style="height:40px; padding:4px;" />
+        <button type="submit" class="pill-btn full" style="margin-top:8px;">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Save to Playlist Modal -->
+  <div id="playlistModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Save to Playlist</h2>
+        <button id="closePlaylistModal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="modalPlaylistChoices" class="playlist-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
